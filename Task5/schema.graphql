@@ -1,0 +1,85 @@
+
+# GraphQL schema for client-info service
+# Generated from Swagger (v1.0.0) — adds flexible field selection and batching.
+
+# Scalars
+scalar Date         # ISO-8601 date (YYYY-MM-DD)
+scalar DateTime     # ISO-8601 timestamp
+
+# Root schema
+schema {
+  query: Query
+}
+
+"""Top-level queries for reading client data"""
+type Query {
+  """Get a single client by ID. Nested fields allow selecting only what's needed."""
+  client(id: ID!): Client
+
+  """Batch version to fetch multiple clients in one round-trip."""
+  clients(ids: [ID!]!): [Client]!
+
+  """Direct accessors (parity with REST). Useful for targeted reads or pagination."""
+  clientDocuments(clientId: ID!, first: Int, after: String): DocumentConnection!
+  clientRelatives(clientId: ID!, first: Int, after: String): RelativeConnection!
+}
+
+"""A person who buys/owns insurance products"""
+type Client {
+  id: ID!
+  name: String
+  age: Int
+
+  """Client's documents (select only if needed)"""
+  documents(first: Int, after: String): DocumentConnection!
+
+  """Client's relatives (select only if needed)"""
+  relatives(first: Int, after: String): RelativeConnection!
+}
+
+"""Official document belonging to a client"""
+type Document {
+  id: ID!
+  type: String           # Could be promoted to enum when the catalog is stable
+  number: String
+  issueDate: Date
+  expiryDate: Date
+}
+
+"""Relative of a client"""
+type Relative {
+  id: ID!
+  relationType: String   # e.g., 'spouse', 'parent'
+  name: String
+  age: Int
+}
+
+"""Relay-style pagination for Documents"""
+type DocumentConnection {
+  edges: [DocumentEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int
+}
+
+type DocumentEdge {
+  node: Document!
+  cursor: String!
+}
+
+"""Relay-style pagination for Relatives"""
+type RelativeConnection {
+  edges: [RelativeEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int
+}
+
+type RelativeEdge {
+  node: Relative!
+  cursor: String!
+}
+
+"""Pagination info"""
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}

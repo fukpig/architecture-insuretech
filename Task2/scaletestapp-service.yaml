@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: scaletestapp
+  labels:
+    app: scaletestapp
+spec:
+  type: NodePort # можно поменять на ClusterIP, если внешний доступ не нужен
+  selector:
+    app: scaletestapp
+  ports:
+    - name: http
+      port: 8080        # порт сервиса внутри кластера
+      targetPort: 8080  # порт контейнера
+      protocol: TCP
+
